@@ -1,12 +1,540 @@
+<!-- index.html -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emprendimiento</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ana Crochet | Amigurumis y Tejidos a Mano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
+
+  <!-- Barra de Navegación -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#inicio" class="logo">Ana<span>Crochet</span></a>
+      <nav class="nav-links">
+        <a href="#inicio">Inicio</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#esencia">Mi Esencia</a>
+        <button type="button" id="btn-admin-toggle" class="btn-admin-nav">Modo Ana</button>
+        <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20gustar%C3%ADa%20hacer%20un%20pedido%20a%20crochet" target="_blank" rel="noopener noreferrer" class="btn-nav">Pedir ahora</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Panel de Configuración GitHub (visible solo al iniciar sesión con clave 0408) -->
+  <aside id="admin-panel" class="admin-panel hidden">
+    <div class="container admin-panel-inner">
+      <div class="admin-info">
+        <strong>Panel de Edición • Ana Crochet</strong>
+        <small>Las fotos que subas se guardan en tu repositorio de GitHub para todos tus clientes. Al terminar, pulsa "Bloquear y pedir clave" para cerrar el acceso.</small>
+      </div>
+      <div class="admin-inputs">
+        <input type="text" id="gh-owner" placeholder="Usuario GitHub (ej: anacrochet)">
+        <input type="text" id="gh-repo" placeholder="Repositorio (ej: ana-crochet)">
+        <input type="text" id="gh-branch" placeholder="Rama (ej: main)" value="main">
+        <input type="password" id="gh-token" placeholder="Token GitHub (ghp_...)">
+        <button type="button" id="btn-save-gh" class="btn-save-gh">Guardar conexión</button>
+        <button type="button" id="btn-lock-admin" class="btn-logout-gh">Bloquear y pedir clave</button>
+      </div>
+      <p id="admin-status" class="admin-status"></p>
+    </div>
+  </aside>
+
+  <!-- Modal de Contraseña -->
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Acceso Administradora</h3>
+      <p>Ingresa la clave de Ana Crochet para habilitar los botones de edición de fotos.</p>
+      <input type="password" id="admin-pass-input" maxlength="10" placeholder="Clave" autocomplete="off">
+      <p id="auth-error" class="auth-error"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-auth" class="btn-modal-cancel">Cancelar</button>
+        <button type="button" id="btn-confirm-auth" class="btn-modal-ok">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Hero -->
+  <section id="inicio" class="hero">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <span class="badge">✨ Ana Crochet • 100% Hecho a mano</span>
+        <h1>Puntadas que abrazan y cobran <em>vida propia</em></h1>
+        <p>Diseños exclusivos tejidos a crochet punto por punto. Creamos amigurumis tiernos, bolsos con estilo, ramos eternos, llaveros y macetas únicas hechas especialmente para ti.</p>
+        <div class="hero-buttons">
+          <a href="#catalogo" class="btn-primary">Explorar Colección</a>
+          <a href="https://wa.me/573174848302?text=Hola%20Ana,%20quiero%20cotizar%20un%20dise%C3%B1o%20personalizado%20en%20crochet" target="_blank" rel="noopener noreferrer" class="btn-secondary">Diseño Personalizado</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-frame">
+          <label class="change-photo-btn admin-only-btn" title="Cambiar imagen de portada">
+            📷 Cambiar foto
+            <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-hero" data-gh-path="imagenes/portada.jpg">
+          </label>
+          <img id="img-hero" src="imagenes/portada.jpg" data-fallback="https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=800&q=80" alt="Creaciones artesanales de Ana Crochet">
+          <div class="floating-card">
+            <span class="fc-icon">🧶</span>
+            <div>
+              <strong>Ana Crochet</strong>
+              <small>Piezas únicas e irrepetibles</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Catálogo con Filtros CSS Puro -->
+  <section id="catalogo" class="catalog">
+    <div class="container">
+      <div class="section-header">
+        <span class="subtitle">Nuestras Creaciones</span>
+        <h2>Catálogo Ana Crochet</h2>
+        <p>Filtra por categoría o explora todas nuestras piezas tejidas a mano.</p>
+      </div>
+
+      <!-- Controladores de filtro sin JavaScript -->
+      <input type="radio" name="filtro" id="todos" checked class="filter-radio">
+      <input type="radio" name="filtro" id="amigurumis" class="filter-radio">
+      <input type="radio" name="filtro" id="bolsos" class="filter-radio">
+      <input type="radio" name="filtro" id="ramos" class="filter-radio">
+      <input type="radio" name="filtro" id="macetas" class="filter-radio">
+      <input type="radio" name="filtro" id="llaveros" class="filter-radio">
+
+      <div class="filter-tabs">
+        <label for="todos" class="tab">Todos</label>
+        <label for="amigurumis" class="tab">Amigurumis</label>
+        <label for="bolsos" class="tab">Bolsos</label>
+        <label for="ramos" class="tab">Ramos</label>
+        <label for="macetas" class="tab">Macetas</label>
+        <label for="llaveros" class="tab">Llaveros</label>
+      </div>
+
+      <!-- Cuadrícula de Productos -->
+      <div class="products-grid">
+
+        <!-- Producto 1: Amigurumi -->
+        <article class="product-card" data-category="amigurumis">
+          <div class="card-img-wrapper">
+            <span class="category-tag">Amigurumis</span>
+            <label class="change-photo-btn admin-only-btn">
+              📷 Cambiar foto
+              <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-prod-1" data-gh-path="imagenes/amigurumi1.jpg">
+            </label>
+            <img id="img-prod-1" src="imagenes/amigurumi1.jpg" data-fallback="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=600&q=80" alt="Amigurumi tejido a crochet">
+          </div>
+          <div class="card-body">
+            <h3>Amigurumi Personalizado</h3>
+            <p>Muñecos tejidos con hilo hipoalergénico, ideales para regalar o coleccionar.</p>
+            <div class="card-footer">
+              <span class="price">$45.000 COP</span>
+              <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20interesa%20el%20Amigurumi%20Personalizado" target="_blank" rel="noopener noreferrer" class="btn-card">Pedir</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto 2: Bolso -->
+        <article class="product-card" data-category="bolsos">
+          <div class="card-img-wrapper">
+            <span class="category-tag">Bolsos</span>
+            <label class="change-photo-btn admin-only-btn">
+              📷 Cambiar foto
+              <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-prod-2" data-gh-path="imagenes/bolso1.jpg">
+            </label>
+            <img id="img-prod-2" src="imagenes/bolso1.jpg" data-fallback="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80" alt="Bolso tejido a crochet">
+          </div>
+          <div class="card-body">
+            <h3>Bolso Boho Crochet</h3>
+            <p>Tejido resistente con acabados impecables y colores combinables para tu día a día.</p>
+            <div class="card-footer">
+              <span class="price">$85.000 COP</span>
+              <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20interesa%20el%20Bolso%20Boho%20Crochet" target="_blank" rel="noopener noreferrer" class="btn-card">Pedir</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto 3: Ramos -->
+        <article class="product-card" data-category="ramos">
+          <div class="card-img-wrapper">
+            <span class="category-tag">Ramos</span>
+            <label class="change-photo-btn admin-only-btn">
+              📷 Cambiar foto
+              <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-prod-3" data-gh-path="imagenes/ramo1.jpg">
+            </label>
+            <img id="img-prod-3" src="imagenes/ramo1.jpg" data-fallback="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=600&q=80" alt="Ramo de flores a crochet">
+          </div>
+          <div class="card-body">
+            <h3>Ramo de Flores Eternas</h3>
+            <p>Tulipanes, rosas y girasoles tejidos a mano que nunca se marchitan.</p>
+            <div class="card-footer">
+              <span class="price">$55.000 COP</span>
+              <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20interesa%20el%20Ramo%20de%20Flores%20Eternas" target="_blank" rel="noopener noreferrer" class="btn-card">Pedir</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto 4: Macetas -->
+        <article class="product-card" data-category="macetas">
+          <div class="card-img-wrapper">
+            <span class="category-tag">Macetas</span>
+            <label class="change-photo-btn admin-only-btn">
+              📷 Cambiar foto
+              <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-prod-4" data-gh-path="imagenes/maceta1.jpg">
+            </label>
+            <img id="img-prod-4" src="imagenes/maceta1.jpg" data-fallback="https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=600&q=80" alt="Maceta tejida a crochet">
+          </div>
+          <div class="card-body">
+            <h3>Maceta Decorativa</h3>
+            <p>Plantas y suculentas tejidas en maceta para darle calidez a tu escritorio u hogar.</p>
+            <div class="card-footer">
+              <span class="price">$35.000 COP</span>
+              <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20interesa%20la%20Maceta%20Decorativa" target="_blank" rel="noopener noreferrer" class="btn-card">Pedir</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto 5: Llaveros -->
+        <article class="product-card" data-category="llaveros">
+          <div class="card-img-wrapper">
+            <span class="category-tag">Llaveros</span>
+            <label class="change-photo-btn admin-only-btn">
+              📷 Cambiar foto
+              <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-prod-5" data-gh-path="imagenes/llavero1.jpg">
+            </label>
+            <img id="img-prod-5" src="imagenes/llavero1.jpg" data-fallback="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=600&q=80" alt="Llavero tejido a crochet">
+          </div>
+          <div class="card-body">
+            <h3>Llaveros Miniatura</h3>
+            <p>Detalles encantadores para tus llaves, bolsos o recordatorios de eventos especiales.</p>
+            <div class="card-footer">
+              <span class="price">$15.000 COP</span>
+              <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20interesan%20los%20Llaveros%20Miniatura" target="_blank" rel="noopener noreferrer" class="btn-card">Pedir</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto 6: Bolso de Mano -->
+        <article class="product-card" data-category="bolsos">
+          <div class="card-img-wrapper">
+            <span class="category-tag">Bolsos</span>
+            <label class="change-photo-btn admin-only-btn">
+              📷 Cambiar foto
+              <input type="file" accept="image/*" class="file-input-hidden" data-img-id="img-prod-6" data-gh-path="imagenes/bolso2.jpg">
+            </label>
+            <img id="img-prod-6" src="imagenes/bolso2.jpg" data-fallback="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80" alt="Bolso artesanal de mano">
+          </div>
+          <div class="card-body">
+            <h3>Bolso Tote Artesanal</h3>
+            <p>Amplio, elegante y tejido con hilos de algodón de alta durabilidad.</p>
+            <div class="card-footer">
+              <span class="price">$95.000 COP</span>
+              <a href="https://wa.me/573174848302?text=Hola%20Ana,%20me%20interesa%20el%20Bolso%20Tote%20Artesanal" target="_blank" rel="noopener noreferrer" class="btn-card">Pedir</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Propuesta de Valor -->
+  <section id="esencia" class="features">
+    <div class="container features-grid">
+      <div class="feature-box">
+        <div class="feature-icon">🧶</div>
+        <h3>Materiales Premium</h3>
+        <p>Seleccionamos hilos suaves, resistentes y duraderos para que cada pieza conserve su forma y color.</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon">✨</div>
+        <h3>100% Personalizable</h3>
+        <p>Elige tus colores, tamaños y personajes favoritos. Convertimos tus ideas en realidad tejida.</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon">🎁</div>
+        <h3>Empaque Especial</h3>
+        <p>Cada pedido se entrega cuidadosamente presentado, listo para sorprender a esa persona especial.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pie de Página -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <a href="#inicio" class="logo footer-logo">Ana<span>Crochet</span></a>
+        <p>Amigurumis • Llaveros • Macetas • Ramos • Bolsos a Crochet</p>
+      </div>
+
+      <blockquote class="motivational-quote">
+        “Cada gran sueño comienza con una primera puntada; con paciencia, pasión y constancia, tejemos no solo hilos, sino el futuro que merecemos.”
+      </blockquote>
+
+      <div class="footer-bottom">
+        <p>© 2026 Ana Crochet • Todos los derechos reservados • Hecho a mano en Colombia 🇨🇴</p>
+        <a href="https://wa.me/573174848302" target="_blank" rel="noopener noreferrer" class="footer-phone">WhatsApp: +57 317 484 8302</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón Flotante de WhatsApp -->
+  <a href="https://wa.me/573174848302?text=Hola%20Ana,%20vengo%20de%20tu%20p%C3%A1gina%20web%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor">
+      <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.588 4.458 1.706 6.4L3.094 29l6.774-1.776a12.74 12.74 0 0 0 6.136 1.564h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.636-3.75-9.052A12.716 12.716 0 0 0 16.004 3.2zm0 23.424h-.004a10.6 10.6 0 0 1-5.404-1.48l-.388-.23-4.02 1.054 1.074-3.918-.252-.402a10.584 10.584 0 0 1-1.624-5.648c0-5.858 4.766-10.624 10.626-10.624 2.838 0 5.506 1.106 7.512 3.114a10.556 10.556 0 0 1 3.108 7.514c0 5.86-4.768 10.62-10.62 10.62zm5.828-7.958c-.32-.16-1.89-.932-2.182-1.038-.292-.106-.506-.16-.718.16-.214.32-.826 1.038-1.012 1.252-.186.212-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.586-.95-.848-1.592-1.896-1.778-2.216-.186-.32-.02-.492.14-.652.144-.144.32-.372.48-.558.16-.186.212-.32.32-.532.106-.214.054-.4-.026-.56-.08-.16-.718-1.732-.984-2.37-.26-.622-.524-.538-.718-.548l-.612-.01c-.214 0-.56.08-.852.4-.292.32-1.118 1.092-1.118 2.664s1.144 3.09 1.304 3.304c.16.212 2.252 3.438 5.456 4.822.762.328 1.356.524 1.82.672.764.242 1.46.208 2.01.126.614-.092 1.89-.772 2.156-1.518.266-.746.266-1.384.186-1.518-.08-.134-.292-.214-.612-.372z"/>
+    </svg>
+    <span class="wa-tooltip">¡Escríbeme!</span>
+  </a>
+
+  <script>
+    (function () {
+      const ADMIN_PIN = "0408";
+      const STORAGE_GH = "anacrochet_gh_config_v1";
+
+      const btnAdminToggle = document.getElementById("btn-admin-toggle");
+      const adminPanel = document.getElementById("admin-panel");
+      const authModal = document.getElementById("auth-modal");
+      const passInput = document.getElementById("admin-pass-input");
+      const authError = document.getElementById("auth-error");
+      const btnCancelAuth = document.getElementById("btn-cancel-auth");
+      const btnConfirmAuth = document.getElementById("btn-confirm-auth");
+      const btnLockAdmin = document.getElementById("btn-lock-admin");
+
+      const ghOwnerInput = document.getElementById("gh-owner");
+      const ghRepoInput = document.getElementById("gh-repo");
+      const ghBranchInput = document.getElementById("gh-branch");
+      const ghTokenInput = document.getElementById("gh-token");
+      const btnSaveGh = document.getElementById("btn-save-gh");
+      const adminStatus = document.getElementById("admin-status");
+
+      // Siempre inicia bloqueado y pide clave 0408 para editar
+      let isAdmin = false;
+
+      function getGhConfig() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_GH)) || {
+            owner: "",
+            repo: "",
+            branch: "main",
+            token: ""
+          };
+        } catch (e) {
+          return { owner: "", repo: "", branch: "main", token: "" };
+        }
+      }
+
+      function fillGhInputs() {
+        const cfg = getGhConfig();
+        ghOwnerInput.value = cfg.owner || "";
+        ghRepoInput.value = cfg.repo || "";
+        ghBranchInput.value = cfg.branch || "main";
+        ghTokenInput.value = cfg.token || "";
+      }
+
+      function applyAdminState() {
+        document.body.classList.toggle("is-admin", isAdmin);
+        adminPanel.classList.toggle("hidden", !isAdmin);
+        btnAdminToggle.textContent = isAdmin ? "Bloquear Modo Ana" : "Modo Ana";
+        if (isAdmin) fillGhInputs();
+      }
+
+      function lockAdminAndPrompt() {
+        isAdmin = false;
+        applyAdminState();
+        openModal();
+      }
+
+      function openModal() {
+        authError.textContent = "";
+        passInput.value = "";
+        authModal.classList.remove("hidden");
+        setTimeout(() => passInput.focus(), 50);
+      }
+
+      function closeModal() {
+        authModal.classList.add("hidden");
+        passInput.value = "";
+        authError.textContent = "";
+      }
+
+      btnAdminToggle.addEventListener("click", () => {
+        if (isAdmin) {
+          lockAdminAndPrompt();
+        } else {
+          openModal();
+        }
+      });
+
+      btnCancelAuth.addEventListener("click", closeModal);
+
+      authModal.addEventListener("click", (e) => {
+        if (e.target === authModal) closeModal();
+      });
+
+      function verifyPin() {
+        if (passInput.value.trim() === ADMIN_PIN) {
+          isAdmin = true;
+          closeModal();
+          applyAdminState();
+          adminStatus.textContent = "Sesión desbloqueada. Edita tus fotos y al terminar pulsa 'Bloquear y pedir clave'.";
+        } else {
+          authError.textContent = "Clave incorrecta.";
+          passInput.select();
+        }
+      }
+
+      btnConfirmAuth.addEventListener("click", verifyPin);
+      passInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verifyPin();
+        if (e.key === "Escape") closeModal();
+      });
+
+      btnLockAdmin.addEventListener("click", lockAdminAndPrompt);
+
+      btnSaveGh.addEventListener("click", () => {
+        const cfg = {
+          owner: ghOwnerInput.value.trim(),
+          repo: ghRepoInput.value.trim(),
+          branch: ghBranchInput.value.trim() || "main",
+          token: ghTokenInput.value.trim()
+        };
+        localStorage.setItem(STORAGE_GH, JSON.stringify(cfg));
+        adminStatus.textContent = "Conexión guardada en este navegador. Ya puedes pulsar 'Cambiar foto'.";
+        refreshAllImages();
+      });
+
+      function getRawUrl(ghPath) {
+        const cfg = getGhConfig();
+        if (cfg.owner && cfg.repo) {
+          return `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch || "main"}/${ghPath}?t=${Date.now()}`;
+        }
+        return `${ghPath}?t=${Date.now()}`;
+      }
+
+      function refreshAllImages() {
+        document.querySelectorAll('img[id^="img-"]').forEach((img) => {
+          const input = document.querySelector(`input[data-img-id="${img.id}"]`);
+          const ghPath = input ? input.getAttribute("data-gh-path") : img.getAttribute("src");
+          const fallback = img.getAttribute("data-fallback");
+          const candidateUrl = getRawUrl(ghPath);
+
+          const tester = new Image();
+          tester.onload = () => {
+            img.src = candidateUrl;
+          };
+          tester.onerror = () => {
+            if (fallback) img.src = fallback;
+          };
+          tester.src = candidateUrl;
+        });
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = String(reader.result || "");
+            const commaIndex = result.indexOf(",");
+            resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function getExistingFileSha(cfg, ghPath) {
+        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(ghPath).replace(/%2F/g, "/")}?ref=${encodeURIComponent(cfg.branch || "main")}`;
+        const res = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`Error consultando archivo (${res.status})`);
+        const data = await res.json();
+        return data.sha || null;
+      }
+
+      async function uploadImageToGitHub(file, ghPath) {
+        const cfg = getGhConfig();
+        if (!cfg.owner || !cfg.repo || !cfg.token) {
+          throw new Error("Completa Usuario, Repositorio y Token de GitHub en el panel superior.");
+        }
+
+        const base64Content = await fileToBase64(file);
+        const sha = await getExistingFileSha(cfg, ghPath);
+
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(ghPath).replace(/%2F/g, "/")}`;
+        const body = {
+          message: `Actualizar foto ${ghPath} desde Ana Crochet`,
+          content: base64Content,
+          branch: cfg.branch || "main"
+        };
+        if (sha) body.sha = sha;
+
+        const res = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `Error al subir a GitHub (${res.status})`);
+        }
+      }
+
+      document.querySelectorAll(".file-input-hidden").forEach((input) => {
+        input.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          if (!isAdmin) {
+            openModal();
+            input.value = "";
+            return;
+          }
+
+          const imgId = input.getAttribute("data-img-id");
+          const ghPath = input.getAttribute("data-gh-path");
+          const targetImg = document.getElementById(imgId);
+          const previewUrl = URL.createObjectURL(file);
+
+          if (targetImg) targetImg.src = previewUrl;
+          adminPanel.classList.remove("hidden");
+          adminStatus.textContent = `Subiendo ${ghPath} a GitHub...`;
+
+          try {
+            await uploadImageToGitHub(file, ghPath);
+            adminStatus.textContent = `¡Listo! Se actualizó ${ghPath} en GitHub. Los clientes verán el cambio al cargar la página.`;
+            if (targetImg) {
+              targetImg.src = getRawUrl(ghPath);
+            }
+          } catch (err) {
+            adminStatus.textContent = `No se pudo subir: ${err.message}`;
+          } finally {
+            URL.revokeObjectURL(previewUrl);
+            input.value = "";
+          }
+        });
+      });
+
+      applyAdminState();
+      refreshAllImages();
+    })();
+  </script>
+
 </body>
 </html>
